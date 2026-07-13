@@ -33,7 +33,7 @@ const AP_HAL::HAL& hal = AP_HAL::get_HAL();
 
 
 /*
-  scheduler table - all regular tasks should be listed here.
+    scheduler table - all regular tasks should be listed here.
 
   All entries in this table must be ordered by priority.
 
@@ -58,6 +58,12 @@ SCHED_TASK_CLASS arguments:
 
 FAST_TASK entries are run on every loop even if that means the loop
 overruns its allotted time
+    调度表说明（中文）:
+    - 这里列出所有周期性任务，按照优先级排序（数字越小优先级越高）。
+    - FAST_TASK 表示在主循环每次都执行的任务（通常为姿态更新/控制/舵机输出等关键环节）。
+    - SCHED_TASK/SCHED_TASK_CLASS 用于按频率调度其他任务（例如 GPS 更新、导航、TECS、日志等）。
+    - 将任务放在此表中可保证在飞控主循环内按设定频率和优先级运行。
+    - 本文件中以英文注释为主，新增中文注释以便阅读理解，不修改代码逻辑。
  */
 const AP_Scheduler::Task Plane::scheduler_tasks[] = {
                            // Units:   Hz      us
@@ -164,6 +170,12 @@ constexpr int8_t Plane::_failsafe_priorities[6];
 // update AHRS system
 void Plane::ahrs_update()
 {
+    // Chinese: 更新姿态（AHRS）并维护用于控制的限幅变量
+    // - 更新 AHRS（姿态估计）以供控制器使用
+    // - 根据当前俯仰/横滚计算滚转/俯仰限制（用于保护和失速防护）
+    // - 更新用于地面转向/起飞检测的陀螺累积量
+    // 这些是控制流程的前置步骤，保证 stabilize() 和导航使用最新的姿态与传感器状态。
+
     arming.update_soft_armed();
 
     ahrs.update();
@@ -507,6 +519,12 @@ void Plane::update_GPS_10Hz(void)
  */
 void Plane::update_control_mode(void)
 {
+    // Chinese: 更新当前飞行模式的控制逻辑
+    // - 根据当前模式清理或设置与模式相关的状态（例如起飞/着陆使用的地面航向）
+    // - 刷新油门限幅（防止使用过期值）
+    // - 调用 mode->update()，由具体模式（AUTO/LOITER/FBWA 等）计算 nav_roll_cd/nav_pitch_cd/油门等期望量
+    // 这是导航层到姿态层之间的桥梁：mode->update() 负责把高层目标转换为 nav_*，随后 stabilize() 使用这些目标。
+
     if ((control_mode != &mode_auto) && (control_mode != &mode_takeoff)) {
         // hold_course is only used in takeoff and landing
         steer_state.hold_course_cd = -1;

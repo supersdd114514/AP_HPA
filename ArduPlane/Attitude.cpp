@@ -7,6 +7,11 @@
  */
 float Plane::calc_speed_scaler(void)
 {
+    // Chinese: 计算速度缩放因子
+    // - 根据空速计算一个缩放因子，用于按空速调整 PID 的输出尺度
+    // - 在高速时缩小舵面动作，低速时放大舵面动作，避免失速或过度操纵
+    // - 没有空速传感器时根据油门做估算
+
     float aspeed, speed_scaler;
     if (ahrs.airspeed_EAS(aspeed)) {
         if (aspeed > auto_state.highest_airspeed && arming.is_armed_and_safety_off()) {
@@ -127,6 +132,12 @@ bool Plane::stick_mixing_enabled(void)
   previously set nav_roll calculates roll servo_out to try to
   stabilize the plane at the given roll
  */
+// Chinese: 滚转增稳说明
+// - 输入：全局期望滚转角 `nav_roll_cd`（单位：centi-degrees）
+// - 处理：根据当前是否倒飞/VTOL 驱动方式选择角度或速率控制器，计算副翼输出
+// - 输出：将副翼控制量通过 `SRV_Channels::set_output_scaled` 输出到舵机
+// - 注意：当处于 VTOL 由多旋翼控制时，会使用 rate 控制并衰减积分项以避免积分冲突
+
 void Plane::stabilize_roll()
 {
     if (fly_inverted()) {
@@ -185,7 +196,13 @@ float Plane::stabilize_roll_get_roll_out()
   previously set nav_pitch and calculates servo_out values to try to
   stabilize the plane at the given attitude.
  */
-void Plane::stabilize_pitch()
+// Chinese: 俯仰增稳说明
+// - 输入：全局期望俯仰角 `nav_pitch_cd`（centi-degrees）或由 TECS/着陆时命令
+// - 处理：在起飞尾钩保持或 VTOL 联动情况下采用特殊逻辑；否则调用角度 PID 生成升降舵输出
+// - 输出：通过 `SRV_Channels::set_output_scaled` 输出升降舵控制量
+// - 注意：支持基于油门的前馈补偿（`kff_throttle_to_pitch`）和拉平/着陆俯仰保护
+
+void Plane::stabilize_pitch()//提供接口
 {
     int8_t force_elevator = takeoff_tail_hold();
     if (force_elevator != 0) {
@@ -209,7 +226,7 @@ void Plane::stabilize_pitch()
     SRV_Channels::set_output_scaled(SRV_Channel::k_elevator, pitch_out);
 }
 
-float Plane::stabilize_pitch_get_pitch_out()
+float Plane::stabilize_pitch_get_pitch_out()//实际进行俯仰数据输出
 {
     const float speed_scaler = get_speed_scaler();
 #if HAL_QUADPLANE_ENABLED
@@ -359,6 +376,11 @@ void Plane::stabilize_stick_mixing_fbw()
     - rate controlled with ground steering
     - yaw control for coordinated flight    
  */
+// Chinese: 偏航/舵面增稳说明
+// - 选择三种偏航控制策略：地面转向（steering）/地面速率/协调转弯（协调偏舵）
+// - 结合当前是否在洼地、是否正在 flare、是否有摇杆输入决定使用哪种输出通道（rudder/steering）
+// - 同时将协调转弯的偏舵与副翼混合（`kff_rudder_mix`）用于更平滑的转弯
+
 void Plane::stabilize_yaw()
 {
     bool ground_steering = false;
@@ -424,7 +446,7 @@ void Plane::stabilize_yaw()
 void Plane::stabilize()
 {
     uint32_t now = AP_HAL::millis();
-#if HAL_QUADPLANE_ENABLED
+#if HAL_QUADPLANE_ENABLED//垂起固定翼 固定翼模式下不编译
     if (quadplane.available()) {
         quadplane.transition->set_FW_roll_pitch(nav_pitch_cd, nav_roll_cd);
     }
@@ -442,9 +464,19 @@ void Plane::stabilize()
     }
     last_stabilize_ms = now;
 
+#if AP_PLANE_SYSTEMID_ENABLED
+    if (plane.g2.systemid.is_running_fw()) {
+        plane.g2.systemid.fw_update();
+    }
+#endif
+
+    // Chinese: 主要增稳逻辑入口
+    // - 若当前为 Training 或 Manual 模式，直接让模式负责输出（一般为摇杆直通/训练混控）
+    // - 否则：调用模式的 run()（内部会先做 stick mixing），随后 stabilize_roll/pitch/yaw 计算 PID 输出
+    // - 在脚本控制(nav_scripting)下，脚本会直接给出期望角速/油门，此处分支处理脚本输出
     if (control_mode == &mode_training ||
             control_mode == &mode_manual) {
-        plane.control_mode->run();
+        plane.control_mode->run();//摇杆直通模式
 #if AP_SCRIPTING_ENABLED
     } else if (nav_scripting_active()) {
         // scripting is in control of roll and pitch rates and throttle

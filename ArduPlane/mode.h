@@ -676,12 +676,13 @@ public:
 
     // methods that affect movement of the vehicle in this mode
     void update() override;
+    void run() override;
 
     void navigate() override;
 
     bool get_target_heading_cd(int32_t &target_heading) const;
 
-    bool does_auto_throttle() const override { return true; }
+    bool does_auto_throttle() const override { return false; }
 
     void update_target_altitude() override {};
 
@@ -693,6 +694,7 @@ public:
 protected:
 
     bool _enter() override;
+    void _exit() override;
 
     bool locked_heading;
     int32_t locked_heading_cd;

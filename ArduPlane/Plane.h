@@ -124,6 +124,7 @@
 #include "AP_Arming_Plane.h"
 #include "pullup.h"
 #include "systemid.h"
+#include <AP_HPA_Cruise/AP_HPA_Cruise.h>
 
 /*
   main APM:Plane class
@@ -841,6 +842,9 @@ private:
     // support for transmitter tuning
     AP_Tuning_Plane tuning;
 #endif
+
+    // HPA (Human-Powered Aircraft) cruise controller
+    AP_HPA_Cruise hpa_cruise;
 
     static const struct LogStructure log_structure[];
 

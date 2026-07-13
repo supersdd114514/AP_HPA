@@ -258,6 +258,12 @@ bool Mode::_pre_arm_checks(size_t buflen, char *buffer) const
 
 void Mode::run()
 {
+    // Chinese: 模式运行入口说明
+    // - 先进行摇杆混合（stick mixing），支持 FBW 风格的混控（在某些模式下启用）
+    // - 然后依次调用飞机的三个轴增稳函数：`stabilize_roll()`、`stabilize_pitch()`、`stabilize_yaw()`
+    // - 这些调用会驱动对应的 `AP_*Controller`（角度/速率 PID）并最终输出至舵机
+    // - 该函数是从主循环的 `stabilize()` 被调用，是从高层导航/模式命令到物理舵面输出的最后环节之一
+
     // Direct stick mixing functionality has been removed, so as not to remove all stick mixing from the user completely
     // the old direct option is now used to enable fbw mixing, this is easier than doing a param conversion.
     switch ((StickMixing)plane.g.stick_mixing) {
