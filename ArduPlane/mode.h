@@ -13,6 +13,8 @@
 #include "pullup.h"
 #include "systemid.h"
 
+#include <AP_HPA_Cruise/AP_HPA_Cruise.h>
+
 #ifndef AP_QUICKTUNE_ENABLED
 #define AP_QUICKTUNE_ENABLED HAL_QUADPLANE_ENABLED
 #endif
@@ -685,6 +687,12 @@ public:
     bool does_auto_throttle() const override { return false; }
 
     void update_target_altitude() override {};
+    //SITL调试日志开启函数
+    void cruise_log_open();
+    //SITL调试日志写入函数
+    void cruise_log_write(Mode2_Cruise);
+    //SITL调试日志关闭函数
+    void cruise_log_close();
 
 #if AP_PLANE_SYSTEMID_ENABLED
     // does this mode support fixed wing systemid?
@@ -699,6 +707,9 @@ protected:
     bool locked_heading;
     int32_t locked_heading_cd;
     uint32_t lock_timer_ms;
+private:
+    //调试用文件输出指针
+    FILE* logPtr;
 };
 
 #if HAL_ADSB_ENABLED

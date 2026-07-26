@@ -23,6 +23,7 @@ class Mode2_Cruise
   // public data and function members
  public:
   // Block states (default storage) for system '<Root>'
+  //积分器
   struct DW_Mode2_Cruise_T {
     real_T Integrator_DSTATE;          // '<S41>/Integrator'
     real_T Integrator_DSTATE_d;        // '<S93>/Integrator'
@@ -33,12 +34,15 @@ class Mode2_Cruise
   };
 
   // External inputs (root inport signals with default storage)
+
+  //外部输入
   struct ExtU_Mode2_Cruise_T {
+    //BUS_AC 飞机状态总线
     real_T LonLatAlt_Abs[3];           // '<Root>/Lon Lat Alt_Abs'
     real_T XgYgAlt_Rel[3];             // '<Root>/Xg Yg Alt_Rel'
     real_T Vg[3];                      // '<Root>/Vg'
     real_T Xe[3];                      // '<Root>/Xe'
-    real_T u[3];                       // '<Root>/�� �� ��'
+    real_T u[3];                       // '<Root>/�� �� ��'
     real_T DCM[9];                     // '<Root>/DCM'
     real_T Vb[3];                      // '<Root>/Vb'
     real_T pqr[3];                     // '<Root>/p q r'
@@ -46,6 +50,7 @@ class Mode2_Cruise
     real_T Abb[3];                     // '<Root>/Abb'
     real_T Apilot[3];                  // '<Root>/Apilot'
     real_T Abg[3];                     // '<Root>/Abg'
+    //FltParams 环境风校准后参数
     real_T Alpha;                      // '<Root>/Alpha'
     real_T Beta;                       // '<Root>/Beta'
     real_T TAS;                        // '<Root>/TAS'
@@ -57,29 +62,35 @@ class Mode2_Cruise
     real_T Qbar;                       // '<Root>/Qbar'
     real_T Mach_Indicate;              // '<Root>/Mach_Indicate'
     real_T CAS;                        // '<Root>/CAS'
+    //3AxesControl 三轴操控总线
     real_T Roll;                       // '<Root>/Roll'
     real_T Pitch;                      // '<Root>/Pitch'
     real_T Yaw;                        // '<Root>/Yaw'
+    //ENG_BUS 引擎总线
     real_T Throttle;                   // '<Root>/Throttle'
     real_T F_A;                        // '<Root>/F_A'
     real_T prop;                       // '<Root>/prop'
     boolean_T u0ENGStart;              // '<Root>/10ENGStart'
+    //BUS_F 力总线
     real_T F_Aero[3];                  // '<Root>/F_Aero'
     real_T F_ENG[3];                   // '<Root>/F_ENG'
     real_T F_G[3];                     // '<Root>/F_G'
     real_T F_Bodydrag[3];              // '<Root>/F_Bodydrag'
+    //BUS_Env 环境总线
     real_T g[3];                       // '<Root>/g'
     real_T Ts;                         // '<Root>/Ts'
     real_T C_Sound;                    // '<Root>/C_Sound'
     real_T Ps;                         // '<Root>/Ps'
     real_T Rho;                        // '<Root>/Rho'
     real_T V_Wind[3];                  // '<Root>/V_Wind'
-    real_T _Wind[3];                   // '<Root>/��_Wind'
+    real_T _Wind[3];                   // '<Root>/��_Wind'
     real_T Direction_Wind;             // '<Root>/Direction_Wind'
+    //使能参数
     uint8_T Enable;                    // '<Root>/Enable'
   };
 
   // External outputs (root outports fed by signals with default storage)
+  //外部输出  
   struct ExtY_Mode2_Cruise_T {
     real_T Pitchb;                     // '<Root>/Pitchb'
     real_T Rollb;                      // '<Root>/Rollb'
@@ -106,6 +117,18 @@ class Mode2_Cruise
   const ExtY_Mode2_Cruise_T &getExternalOutputs() const
   {
     return Mode2_Cruise_Y;
+  }
+
+  // Debug output for integrators 调试用输出内部积分器
+  const DW_Mode2_Cruise_T &getInnerIntegrator() const
+  {
+    return Mode2_Cruise_DW;
+  }
+
+  // Debug output for inputs 调试用输出输入信息
+  const ExtU_Mode2_Cruise_T &getExternalInputs() const
+  {
+    return Mode2_Cruise_U;
   }
 
   // model initialize function

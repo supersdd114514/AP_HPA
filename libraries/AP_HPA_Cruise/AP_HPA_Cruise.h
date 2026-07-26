@@ -40,9 +40,14 @@ public:
     void set_yaw(float yaw_deg)           { _input.Yaw = yaw_deg; }
     void set_gyro(const Vector3f &gyro);    // gyro in rad/s
     void set_dt(float dt_s)               { _input.Ts = dt_s; }
-    void set_heading_ref(float heading_deg) { _input.u[0] = 0.069813170079773182 * heading_deg; }
-    void set_pitch_ref(float pitch_deg)    { _input.u[1] = pitch_deg; }
-    void set_roll_ref(float roll_deg)      { _input.u[2] = roll_deg; }
+    //参考值均为弧度制
+    // heading_rad: heading in rad
+    void set_heading_ref(float heading_rad) { _input.u[0] = heading_rad; }
+    // pitch_rad: pitch trim offset in radians. Controller: pitch_cmd -= u[1]
+    // Negative → nose up, Positive → nose down. Saturation is ±0.1047 rad (±6°).
+    void set_pitch_ref(float pitch_rad)    { _input.u[1] = pitch_rad; }
+    // roll_rad: roll trim offset in radians (currently unused, Rollb forced to 0)
+    void set_roll_ref(float roll_rad)      { _input.u[2] = roll_rad; }
 
     // --- getters for controller outputs ---
     // Returns ±1.0 normalized servo command
@@ -50,6 +55,9 @@ public:
     float get_yaw_cmd()   const { return float(_output.Yawb); }
     float get_roll_cmd()  const { return float(_output.Rollb); }
 
+    // --- getters for debugging ---
+    //调试用getter函数
+    Mode2_Cruise get_controller() const { return _controller;}
 private:
     Mode2_Cruise _controller;
     Mode2_Cruise::ExtU_Mode2_Cruise_T _input;

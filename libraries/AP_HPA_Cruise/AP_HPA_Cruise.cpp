@@ -34,11 +34,14 @@ void AP_HPA_Cruise::set_gyro(const Vector3f &gyro)
 void AP_HPA_Cruise::update()
 {
     // push inputs to controller
+    //压入输入
     _controller.setExternalInputs(&_input);
 
     // execute one control step
+    //执行单步处理
     _controller.step();
 
     // read outputs
+    //输出
     _output = _controller.getExternalOutputs();
 }
