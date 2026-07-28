@@ -509,11 +509,28 @@ public:
     // true if voltage correction should be applied to throttle
     bool use_battery_compensation() const override { return false; }
 
+    //手动模式日志创建
+    void manual_log_open();
+
+    //手动模式日志写入
+    void manual_log_write();
+
+    //手动模式日志关闭
+    void manual_log_close();
+
 #if MODE_AUTOLAND_ENABLED   
     // true if mode allows landing direction to be set on first takeoff after arm in this mode 
     bool allows_autoland_direction_capture() const override { return true; }
 #endif
 
+protected:
+
+    bool _enter() override;
+    void _exit() override;
+
+private:
+    //调试用文件输出指针
+    FILE* logPtr=nullptr;
 };
 
 

@@ -136,7 +136,7 @@ void Mode2_Cruise::step()
     //   DiscreteIntegrator: '<S200>/Integrator'
     //   Gain: '<S205>/Proportional Gain'
     //纵向最内环，得出归一化升降舵偏角
-    Mode2_Cruise_Y.Pitchb = 20 * rtb_Integrator_ke +
+    Mode2_Cruise_Y.Pitchb = 7 * rtb_Integrator_ke +
       Mode2_Cruise_DW.Integrator_DSTATE_e;
       
     //归一化升降舵偏角饱和限制

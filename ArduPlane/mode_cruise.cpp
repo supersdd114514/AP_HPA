@@ -63,7 +63,8 @@ void ModeCruise::update() // 核心循环函数
     --- Get sensor data ---
     ---- 获取传感器数据 ----
     */
-    float airspeed;
+    static float airspeed=0,airspeed_last=airspeed;
+
     // 若EAS空速获取失败则使用备用值，0.1为最小有效值
     if (!plane.ahrs.airspeed_EAS(airspeed))
     {
@@ -71,8 +72,18 @@ void ModeCruise::update() // 核心循环函数
         airspeed = MAX(plane.smoothed_airspeed, 0.1f);
     }
 
+    // 离散时间下的增长速率限制
+    const float max_rate = 5.0f; // 最大变化率 m/s
+    const float dt = AP::scheduler().get_loop_period_s();
+    const float max_delta = max_rate * dt;
+    if (airspeed_last > 0.1f) {
+        airspeed = constrain_float(airspeed, airspeed_last - max_delta, airspeed_last + max_delta);
+    }
+    airspeed = MAX(airspeed, 0.1f);
+    airspeed_last = airspeed;
+
     // --- Fill HPA controller inputs ---
-    plane.hpa_cruise.set_airspeed((airspeed > 0.1f)? airspeed : 0.1f);
+    plane.hpa_cruise.set_airspeed(airspeed);
     plane.hpa_cruise.set_yaw(plane.channel_rudder->norm_input());
     plane.hpa_cruise.set_gyro(plane.ahrs.get_gyro());
     plane.hpa_cruise.set_dt(AP::scheduler().get_loop_period_s());
